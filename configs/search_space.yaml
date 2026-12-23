@@ -1,0 +1,18 @@
+# Equal tuning budget: 12 random-search trials per arm, 3 hyperparameters (identical for all arms), shared sampler seed.
+sampler_seed: 20261219
+n_trials: 12
+steps_tune: 3000          # tuning proxy: 30% of the final length (E000008 used 50%)
+steps_final: 10000
+tune_seed: 1000
+batch_size: 64
+context: 128
+warmup_frac: 0.05
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+space:
+  ln:         {lr: [1.0e-4, 1.0e-2], wd: [1.0e-3, 3.0e-1], beta2: [0.9, 0.999]}
+  scaled_res: {lr: [1.0e-4, 1.0e-2], wd: [1.0e-3, 3.0e-1], beta2: [0.9, 0.999]}
+  rezero:     {lr: [1.0e-4, 1.0e-2], wd: [1.0e-3, 3.0e-1], beta2: [0.9, 0.999]}
+arms:
+  ln:         "pre-LayerNorm (baseline)"
+  scaled_res: "no normalization; residual branches multiplied by the fixed constant 1/sqrt(2*layers) (main treatment)"
+  rezero:     "ablation A1: no normalization; residual branches multiplied by learnable scalars initialised to 0"

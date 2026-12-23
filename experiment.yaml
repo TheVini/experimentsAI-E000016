@@ -1,0 +1,118 @@
+id: E000016
+title: Fixed scaled residual without normalization vs LayerNorm over 10k training steps
+slug: scaled-residual-long
+status: concluded
+derived_from: E000008
+techniques:
+- normalization-free transformer
+- scaled residual
+- ReZero
+- LayerNorm
+references:
+- title: Bounded Hyperbolic Tangent (arXiv:2601.09719)
+  url: https://arxiv.org/abs/2601.09719
+  reason: fragility of normalization-free methods at depth
+- title: Zhu et al. Transformers without Normalization (arXiv:2503.10622)
+  url: https://arxiv.org/abs/2503.10622
+  reason: Dynamic Tanh
+- title: Bachlechner et al. ReZero is All You Need
+  url: https://arxiv.org/abs/2003.04887
+  reason: ReZero residual gates
+- title: Karpathy. char-rnn, Tiny Shakespeare
+  url: https://github.com/karpathy/char-rnn
+  reason: dataset
+pros:
+- Fixed scaled residual is equivalent to LayerNorm at 10000 steps (-0.003 nats/char)
+- Simpler and 12% faster per run in eager PyTorch
+cons:
+- ReZero stays 0.054 nats/char worse
+- Normalization-free arms far less tolerant of random hyperparameters
+- Only 4 layers and 10000 steps
+potential_benefits: Dropping normalization layers in small transformers
+fields:
+- language model architecture
+- training stability
+conclusion: At 10000 steps the fixed scaled residual without normalization is equivalent to LayerNorm (-0.003, within 0.02);
+  ReZero remains worse (+0.054)
+concluded_on: '2026-12-21'
+hypothesis:
+  h1: At 10000 training steps the fixed-scaled-residual (and ReZero) transformer differs from LayerNorm by >= 0.02 nats/char
+    test loss (two-sided).
+  h0: '|difference| >= 0.02 nats rejected only if TOST (alpha 0.05, margin 0.02 nats) shows equivalence.'
+  preregistered_on: 2026-12-21
+findings:
+- id: F-042
+  kind: 'null'
+  statement: 'Scaled residual (fixed 1/sqrt(2*layers), no normalization) vs pre-LayerNorm at 10000 steps, 0.84M char-level
+    GPT: Δ = −0.003 nats/char (95% CI [−0.018, +0.012], n = 10 seeds per arm, d = −0.18, Holm p = 0.70, TOST ±0.02 p = 0.013):
+    equivalent. Follow-up of F-023 (E000008, inconclusive at 1500 steps).'
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+- id: F-043
+  kind: negative
+  statement: 'ReZero vs pre-LayerNorm at 10000 steps: Δ = +0.054 nats/char (95% CI [+0.039, +0.070], d = +3.31, Holm p < 1e-5),
+    against +0.112 at 1500 steps in E000008 (uncontrolled comparison across experiments).'
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+ers:
+  conclusion:
+    date: '2026-12-21'
+    N: 1.0
+    E: 4.0
+    R: 2.5
+    trl: 3
+    A: 2.5
+    C: 3.0
+    justification:
+      N: Scaled residuals and ReZero known; longer-horizon equivalence test in one small setting. 1 web query, abstract-level.
+      E: '10 seeds per arm, three arms. At 10000 steps the fixed scaled residual without normalization differs from pre-LayerNorm by -0.003 nats/char (CI -0.018 to +0.012, d = -0.18, Holm p = 0.70) and equivalence within 0.02 is shown (TOST p = 0.013); ReZero is worse by +0.054 (CI +0.039 to +0.070, d = 3.31, Holm p < 1e-5), confirmed. One equivalence and one confirmed effect; one small model and dataset and a tuning proxy shorter than the final run keep it at 4.'
+      R: Code, uv.lock, public dataset, logs; not run from a fresh clone, not bit-deterministic.
+      T: 'TRL 3: experimental proof of concept.'
+      A: Simplifies small transformers if confirmed at depth; unverified there.
+      C: Normalization-free transformers are a current topic.
+    search_queries:
+    - normalization-free transformer scaled residual vs LayerNorm longer training stability language model Dynamic Tanh comparison
+  last_commit:
+    date: '2026-12-22'
+    N: 1.0
+    E: 3.5
+    R: 3.0
+    trl: 3
+    A: 2.0
+    C: 3.0
+    justification:
+      N: Scaled residuals and ReZero known; longer-horizon equivalence test in one small setting. 1 web query, abstract-level.
+      E: 'Rescored 2026-12-22: E re-applied from the rubric (equivalence shown scores 3; 10 seeds with d >= 1.2 and p < 0.001
+        on one data set scores 4). Value at conclusion was 4 (10 seeds, three arms, equal tuning, pre-registered Holm/TOST;
+        one small model and dataset, tuning proxy shorter than final.)'
+      R: 'Rescored 2026-12-22: R = 3.0, the rubric anchor (one-command reproduction with pinned environment); earlier R values
+        of 2.5 or 3.5 were not distinguished by evidence. Value at conclusion was 2.5 (Code, uv.lock, public dataset, logs;
+        not run from a fresh clone, not bit-deterministic.)'
+      T: 'TRL 3: experimental proof of concept.'
+      A: 'Rescored 2026-12-22: A re-applied from the rubric (1 = gain only in a toy setting; 3 = >= 10% gain on a standard
+        benchmark). Value at conclusion was 2.5 (Simplifies small transformers if confirmed at depth; unverified there.)'
+      C: Normalization-free transformers are a current topic.
+    search_queries:
+    - normalization-free transformer scaled residual vs LayerNorm longer training stability language model Dynamic Tanh comparison
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- normalization-free transformer
+- scaled residual
+- ReZero
+- LayerNorm
+- negative results
+- reproducibility
+abstract: Normalization-free transformers are often tested only for short training. In a 0.84M-parameter character-level GPT,
+  with equal tuning budgets (12 trials per arm) and 10 seeds, a fixed residual scale of 1/√(2·layers) without any normalization
+  matches pre-LayerNorm after 10 000 steps (Δ = −0.003 nats/char, 95% CI −0.018 to +0.012, equivalent within ±0.02), whereas
+  ReZero remains 0.054 nats/char worse. The normalization-free networks were much less tolerant of random hyperparameters
+  than LayerNorm.

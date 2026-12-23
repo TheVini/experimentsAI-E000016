@@ -1,0 +1,16 @@
+[project]
+name = "e016-scaled-residual-long"
+version = "0.1.0"
+description = "ExperimentsAI E000016: fixed scaled residual without normalization vs LayerNorm over 10k training steps"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false
