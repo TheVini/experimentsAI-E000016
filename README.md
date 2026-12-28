@@ -16,7 +16,7 @@ This repository is one experiment of the [experimentsAI](https://github.com/TheV
 | Fields that may benefit | language model architecture, training stability |
 | Relevance at conclusion | 2.20N 1 · E 4 · R 2.5 · T 1.25 · A 1 · C 3 |
 | Relevance at last commit | 2.30N 1 · E 3.5 · R 3 · T 1.25 · A 2 · C 3 |
-| DOI (Zenodo) | [10.5281/zenodo.25572991](https://doi.org/10.5281/zenodo.25572991) (all versions); v1.0.0: [10.5281/zenodo.25572992](https://doi.org/10.5281/zenodo.25572992) |
+| DOI (Zenodo) | [10.5281/zenodo.25572991](https://doi.org/10.5281/zenodo.25572991) (all versions); v1.0.1: [10.5281/zenodo.25701644](https://doi.org/10.5281/zenodo.25701644); v1.0.0: [10.5281/zenodo.25572992](https://doi.org/10.5281/zenodo.25572992) |
 | Hugging Face dataset | [Vigomba/experimentsAI-E000016](https://huggingface.co/datasets/Vigomba/experimentsAI-E000016) |
 <!-- END:index-row -->
 
