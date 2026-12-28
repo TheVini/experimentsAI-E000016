@@ -63,17 +63,24 @@ ers:
     E: 4.0
     R: 2.5
     trl: 3
-    A: 2.5
+    A: 1.0
     C: 3.0
     justification:
       N: Scaled residuals and ReZero known; longer-horizon equivalence test in one small setting. 1 web query, abstract-level.
-      E: '10 seeds per arm, three arms. At 10000 steps the fixed scaled residual without normalization differs from pre-LayerNorm by -0.003 nats/char (CI -0.018 to +0.012, d = -0.18, Holm p = 0.70) and equivalence within 0.02 is shown (TOST p = 0.013); ReZero is worse by +0.054 (CI +0.039 to +0.070, d = 3.31, Holm p < 1e-5), confirmed. One equivalence and one confirmed effect; one small model and dataset and a tuning proxy shorter than the final run keep it at 4.'
+      E: 10 seeds per arm, three arms. At 10000 steps the fixed scaled residual without normalization differs from pre-LayerNorm
+        by -0.003 nats/char (CI -0.018 to +0.012, d = -0.18, Holm p = 0.70) and equivalence within 0.02 is shown (TOST p =
+        0.013); ReZero is worse by +0.054 (CI +0.039 to +0.070, d = 3.31, Holm p < 1e-5), confirmed. One equivalence and one
+        confirmed effect; one small model and dataset and a tuning proxy shorter than the final run keep it at 4.
       R: Code, uv.lock, public dataset, logs; not run from a fresh clone, not bit-deterministic.
       T: 'TRL 3: experimental proof of concept.'
-      A: Simplifies small transformers if confirmed at depth; unverified there.
+      A: 'Simplifies small transformers if confirmed at depth; unverified there. Re-scored on 2026-12-27 from 2.5 to 1.0 in
+        the conclusion score: the justification says the result simplifies small transformers only if confirmed at depth and
+        that this is unverified, which is a narrow setting (anchor 1); the last-commit score had already lowered A to 2.0
+        and is left unchanged.'
       C: Normalization-free transformers are a current topic.
     search_queries:
     - normalization-free transformer scaled residual vs LayerNorm longer training stability language model Dynamic Tanh comparison
+    rescored_on: '2026-12-27'
   last_commit:
     date: '2026-12-22'
     N: 1.0
